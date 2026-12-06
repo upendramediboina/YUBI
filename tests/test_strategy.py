@@ -103,3 +103,30 @@ def test_empty_and_one_sided_book_edge_cases():
     agent.on_step()
     b1, a1 = agent.last_quotes
     assert b1 is not None and a1 is not None and b1 < a1
+
+
+def test_wide_spread_zero_vol_price_jump_and_rapid_fills():
+    ex = SimExchange()
+    _seed_book(ex, bid=98.00, ask=102.00, qty=5)
+    rm = RiskManager(ex, "agent", RiskConfig(max_inventory=30, max_order_size=5))
+    agent = MarketMakerAgent(rm, StrategyConfig(min_vol=0.02))
+
+    # Zero realized volatility for 15 ticks on a wide spread must stay quoted with bid < ask.
+    for t in range(15):
+        ex.advance_time(t)
+        agent.on_step()
+        b, a = agent.last_quotes
+        assert b is not None and a is not None and b < a
+
+    calm_spread = agent.last_quotes[1] - agent.last_quotes[0]
+
+    # Sudden jump + rapid sequence of fills in one tick.
+    ex.advance_time(15)
+    ex.submit_order("jumper", OrderRequest("BUY", 5, 102.00))
+    ex.submit_order("jumper", OrderRequest("BUY", 5, 102.00))
+    ex.submit_order("liq", OrderRequest("BUY", 5, 101.80))
+    ex.submit_order("liq", OrderRequest("SELL", 5, 102.20))
+    agent.on_step()
+    b2, a2 = agent.last_quotes
+    assert b2 is None or a2 is None or (a2 - b2) >= calm_spread
+

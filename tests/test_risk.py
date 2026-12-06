@@ -71,3 +71,15 @@ def test_drawdown_kill_switch_flattens_and_halts():
     assert acct.open_orders == []
     # Subsequent submissions remain blocked.
     assert rm.submit_quotes(OrderRequest("BUY", 1, 95.00), OrderRequest("SELL", 1, 96.00)) == []
+
+
+def test_strategy_cannot_bypass_risk_layer():
+    from src.strategy import MarketMakerAgent, StrategyConfig
+
+    ex = SimExchange()
+    rm = RiskManager(ex, "agent", RiskConfig(max_inventory=5, max_order_size=2))
+    agent = MarketMakerAgent(rm, StrategyConfig(base_order_size=10))
+    assert not hasattr(agent, "exchange")
+    agent.on_step()
+    for o in ex.book.open_orders_for("agent"):
+        assert o.qty <= 2
