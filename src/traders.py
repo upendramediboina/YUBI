@@ -35,7 +35,7 @@ class NoiseTrader:
 
         n_limits = int(rng.integers(1, 4))
         for _ in range(n_limits):
-            side = "BUY" if rng.random() < self.buy_prob else "SELL"
+            side = "BUY" if rng.random() < 0.5 else "SELL"
             offset_ticks = int(rng.integers(3, 10))
             if side == "BUY":
                 price = round_to_tick(center - offset_ticks * self.tick_size, self.tick_size)
