@@ -49,4 +49,8 @@ At 10x event rate, Python `bisect` level updates, O(L) `deque.remove` cancels, a
 
 ## 8. AI Assistance Audit Log
 
-[To be completed from `AI_NOTES.md`.]
+Real mistakes, wrong assumptions, and bugs encountered during the build, with diagnosis and fixes (from `AI_NOTES.md`):
+
+1. **Order book quantity conservation formula (`tests/test_book.py`)**: Initially wrote `total_submitted_qty == total_filled_qty + total_cancelled_qty + total_resting_qty()`. Running `test_no_crossed_book_and_quantity_conservation` failed with a gap equal to `total_filled_qty` because every matched unit consumes 1 unit from the maker order and 1 unit from the taker order. Fixed the invariant to `2 * total_filled_qty + total_cancelled_qty + total_resting_qty()`.
+2. **Avellaneda-Stoikov risk aversion `gamma` scale (`src/strategy.py`)**: Initially set `gamma = 0.06`. Because `min_vol = 0.02` gives `var_est = 0.0004`, `q * gamma * var_est` was `< 0.001` even at `q = 15`, producing sub-tick skew that rounded away to zero (`test_inventory_skew_and_limit_behavior` caught `ask_long == ask_0`). Raised default `gamma` to `2.5` so inventory skew moves quotes by ~1-2 ticks at moderate inventory in low-vol regimes.
+3. **One-sided scenario starving passive ask liquidity (`src/traders.py`)**: Initially `NoiseTrader` applied `buy_prob` to both resting limit orders and aggressive market orders. In `one_sided` (`buy_prob=0.78`), this starved the ask side of the book, causing `mid` to drift +7% above fundamental and preventing immediate kill-switch market-order flattening (`halted` at t=77 while remaining short 12 until t=189). Fixed `NoiseTrader` so passive limit liquidity rests symmetrically (50/50) while `buy_prob` governs aggressive market order flow.
