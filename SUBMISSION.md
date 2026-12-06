@@ -1,8 +1,8 @@
 # Problem 3 - Adversarial Market-Making Agent
 
-**Candidate Name:** [FULL NAME]
-**Institution & Roll Identifier:** VIT-AP University | 23BCE20186
-**GitHub Repository Link:** [URL]
+**Candidate Name:** MEDIBOINA NAGA UPENDRA PULLAIAH SWAMY
+**Institution & Roll Identifier:** VIT-AP University | 23BCE8246
+**GitHub Repository Link:** https://github.com/upendramediboina/YUBI.git
 **Target Commit Hash:** [fill after final commit]
 
 ## 1. Problem Definition
